@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d3a2b">
+<title>Join · Christmas Quiz Night</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d3a2b;--bg2:#0a2e22;--card:#fbf7ef;--ink:#1d2a24;--lt:#f3eee3;--mut:#b5cdc0;--red:#c8102e;--gold:#f2c14e;--ok:#2f9e5b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--lt);font:17px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:12px 20px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--bg2);border-bottom:3px solid var(--gold)}
+.top b{font:700 18px Fredoka}.top span{font-weight:800;color:var(--gold);font-size:15px;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 18px 28px;gap:16px;max-width:560px;width:100%;margin:0 auto}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:22px}
+.center{text-align:center}
+.big{font-size:clamp(30px,9vw,42px)}
+.mut{color:var(--mut)}.card .mut{color:#5d6b63}
+input[type=text]{width:100%;font-size:20px;min-height:56px;border-radius:14px;border:2px solid #d6cdbb;padding:10px 16px;background:#fff;color:var(--ink);margin:14px 0}
+.go{width:100%;background:var(--red);color:#fff;font-size:20px}
+.err{color:#ffb3bd;font-weight:800;text-align:center;min-height:1.4em;margin:0}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;color:#fff;font-size:20px;min-height:78px;border-radius:18px;padding:12px 16px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.opt .k{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font:700 24px Fredoka}
+.c0{background:#c8102e}.c1{background:#2f9e5b}.c2{background:#c99410}.c3{background:#3b7bbf}
+.qtext{font:700 22px/1.25 Fredoka;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font:700 28px Fredoka;color:var(--gold);font-variant-numeric:tabular-nums}
+.timer.low{color:#ff8b99}
+.res{border-radius:22px;padding:28px 20px;text-align:center}
+.res.ok{background:var(--ok)}.res.no{background:var(--red)}.res.miss{background:#4b5a52}
+.res h2{font-size:40px}.res .pts{font:700 30px Fredoka;margin-top:6px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat div{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font:700 30px Fredoka;color:var(--gold)}.stat span{font-size:14px;color:var(--mut);font-weight:800}
+.link{background:transparent;color:var(--mut);text-decoration:underline;min-height:44px;font-weight:600}
+.pulse{width:70px;height:70px;margin:0 auto 14px;border-radius:50%;background:var(--gold);animation:p 1.6s ease-in-out infinite}
+@keyframes p{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1);opacity:1}}
+.banner{position:fixed;left:0;right:0;bottom:0;background:#a2081f;color:#fff;text-align:center;font-weight:800;padding:10px calc(10px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><b id="title">Christmas Quiz Night</b><span id="who"></span></div>
+<main id="app"></main>
+<div class="banner" id="off" hidden>Reconnecting…</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let pid=store.get('lq-pid');if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('lq-pid',pid)}
+let joined=false,S=null,offset=0,kicked=false,err='',draft='',tick=null,lastView='';
+const socket=io({transports:['websocket','polling']});
+
+function join(name){socket.emit('join',{pid,name},r=>{if(r&&r.ok){joined=true;kicked=false;err='';store.set('lq-name',r.name);render()}else{err=(r&&r.error)||'Could not join.';joined=false;render(true)}})}
+socket.on('connect',()=>{$('#off').hidden=true;const n=store.get('lq-name');if(n&&!kicked)join(n);else render(true)});
+socket.on('disconnect',()=>{$('#off').hidden=false});
+socket.on('hello',h=>{offset=h.serverNow-Date.now();if(h.title)$('#title').textContent=h.title});
+socket.on('state',s=>{offset=s.serverNow-Date.now();S=s;render()});
+socket.on('kicked',()=>{kicked=true;joined=false;store.del('lq-name');render(true)});
+
+const left=()=>S&&S.endsAt?Math.max(0,Math.ceil((S.endsAt-(Date.now()+offset))/1000)):0;
+function startTick(){clearInterval(tick);tick=setInterval(()=>{const t=$('#t');if(!t){clearInterval(tick);return}const l=left();t.textContent=l;t.classList.toggle('low',l<=5)},250)}
+function view(){
+  if(kicked)return['kicked',`<div class="card center"><h2>You were removed</h2><p class="mut">The host took you out of the game. You can join again with a different name.</p><button class="go" id="again">Join again</button></div>`];
+  if(!joined||!S||!S.me)return['join',`<div class="center"><h1 class="big">Join the quiz</h1><p class="mut">Type the name everyone will see on the big screen.</p></div>
+    <form class="card" id="jf"><label for="nm" style="font-weight:800">Your name</label><input type="text" id="nm" maxlength="16" autocomplete="nickname" enterkeyhint="go" value="${esc(store.get('lq-name')||'')}" placeholder="e.g. Glenn"><button class="go">Join game</button></form><p class="err">${esc(err)}</p>`];
+  const me=S.me;$('#who').textContent=`${me.name} · ${me.score.toLocaleString()} pts`;
+  const rd=S.round?`Round ${S.round.num} of ${S.round.of} · ${esc(S.round.name)}`:'';
+  switch(S.phase){
+    case 'lobby':return['lobby',`<div class="center"><div class="pulse"></div><h1 class="big">You're in!</h1><p style="font-size:20px;margin:8px 0 0">Look for <b>${esc(me.name)}</b> on the big screen.</p><p class="mut">The game starts soon. Keep this page open.</p><button class="link" id="chg">Not you? Change name</button></div>`];
+    case 'intro':return['intro'+S.pos.round,`<div class="center"><p class="mut" style="font-weight:800">${rd}</p><h1 class="big">${esc(S.round.title)}</h1><p class="mut">Get ready. Questions are coming!</p></div>`];
+    case 'memory':return['mem'+S.pos.board,`<div class="center"><div class="pulse"></div><p class="mut" style="font-weight:800">Board ${S.pos.board+1} of ${S.pos.total}</p><h1 class="big">Eyes on the big screen!</h1><p style="font-size:19px">Photos will pop into numbered boxes. Remember who is in each one.</p></div>`];
+    case 'question':{const q=S.q,a=me.answered;
+      const head=`<div class="row"><span class="mut" style="font-weight:800">${esc(q.label)}</span><span class="timer" id="t">${left()}</span></div>`;
+      if(a!=null)return['locked'+q.id,`${head}<div class="card center"><h2>Answer locked in</h2><p style="font-size:22px;font-weight:800;margin:10px 0">${q.kind==='mc'?`${'ABCD'[a]} · ${esc(q.options[a])}`:`“${esc(a)}”`}</p><p class="mut">Waiting for everyone else…</p></div>`];
+      if(q.kind==='mc')return['q'+q.id,`${head}<div class="qtext">${esc(q.text)}</div><div class="opts">${q.options.map((o,i)=>`<button class="opt c${i}" data-a="${i}"><span class="k">${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`];
+      return['q'+q.id,`${head}<div class="card"><div class="qtext">Look at the puzzle on the big screen.</div><p class="mut" style="margin:4px 0 0">Type the word or phrase. Spelling counts!</p><form id="tf"><input type="text" id="ta" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="${esc(draft)}" placeholder="Your answer"><button class="go">Submit answer</button></form></div>`];}
+    case 'reveal':{const r=me.result||{},cls=r.correct?'ok':r.missed?'miss':'no';
+      return['rev'+(S.q&&S.q.id),`<div class="res ${cls}"><h2>${r.correct?'Correct!':r.missed?"Time's up":'Not quite'}</h2><div class="pts">${S.q&&/Example/.test(S.q.label)?'Practice · no points':'+'+(r.gained||0).toLocaleString()}</div>${!r.correct&&S.reveal?`<p style="font-weight:800;margin:10px 0 0">Answer: ${esc(S.reveal.answerText)}</p>`:''}</div><div class="stat"><div><b>#${me.rank||'-'}</b><span>of ${me.of} players</span></div><div><b>${me.score.toLocaleString()}</b><span>total points</span></div></div>`];}
+    case 'leaderboard':return['lb'+S.seq,`<div class="center"><p class="mut" style="font-weight:800">${rd} results</p><h1 class="big">You're #${me.rank} of ${me.of}</h1></div><div class="stat"><div><b>#${me.rank}</b><span>your rank</span></div><div><b>${me.score.toLocaleString()}</b><span>total points</span></div></div><p class="mut center">Check the big screen for the top 10.</p>`];
+    case 'final':{const top=me.rank<=3;return['final',`<div class="center"><p class="mut" style="font-weight:800">Final results</p><h1 class="big">${top?['','You won! 🏆','2nd place!','3rd place!'][me.rank]:`You finished #${me.rank}`}</h1><p style="font-size:20px">${me.score.toLocaleString()} points · ${me.of} players</p><p class="mut">Thanks for playing, and Merry Christmas!</p></div>`];}
+  }
+  return['wait','<div class="center"><div class="pulse"></div><p class="mut">Waiting for the host…</p></div>'];
+}
+function render(force){
+  const [key,html]=view();
+  if(!force&&key===lastView&&key!=='join'){const w=$('#who');return}
+  if(lastView.startsWith('q')&&$('#ta'))draft=$('#ta').value;
+  if(!key.startsWith('q'))draft='';
+  lastView=key;app.innerHTML=html;
+  if(!joined||kicked)$('#who').textContent='';
+  if($('#t'))startTick();
+  const jf=$('#jf');if(jf){const nm=$('#nm');jf.onsubmit=e=>{e.preventDefault();const v=nm.value.trim();if(!v){err='Type a name first.';render(true);return}err='';join(v)}}
+  const ag=$('#again');if(ag)ag.onclick=()=>{kicked=false;err='';render(true)};
+  const ch=$('#chg');if(ch)ch.onclick=()=>{socket.emit('leave');joined=false;store.del('lq-name');render(true)};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{socket.emit('answer',{qid:S.q.id,v:+b.dataset.a});app.querySelectorAll('[data-a]').forEach(x=>x.disabled=true)});
+  const tf=$('#tf');if(tf){const ta=$('#ta');tf.onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(!v)return;socket.emit('answer',{qid:S.q.id,v});tf.querySelector('button').disabled=true}}
+}
+render(true);
+}
+</script>
+</body></html>

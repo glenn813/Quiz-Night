@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host · Christmas Quiz Night</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d3a2b;--bg2:#0a2e22;--card:#fbf7ef;--ink:#1d2a24;--lt:#f3eee3;--mut:#b5cdc0;--red:#c8102e;--red2:#9e0b23;--gold:#f2c14e;--ok:#2f9e5b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--lt);font:18px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:46px;padding:10px 20px;font-weight:800}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border-radius:10px;border:1px solid #c9c1b1;padding:8px 12px;background:#fff;color:var(--ink)}
+.btn{background:var(--red);color:#fff}.btn:hover{background:var(--red2)}.gbtn{background:var(--gold);color:#3a2a00}
+.ghost{background:transparent;color:var(--lt);border:2px solid rgba(255,255,255,.35)}.ghost.dk{color:var(--ink);border-color:#cfc6b4}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:18px;padding:10px 24px;background:var(--bg2);border-bottom:3px solid var(--gold);flex:none}
+.top .t{font:700 22px Fredoka;display:flex;gap:10px;align-items:center}
+.top .url{margin-left:auto;font-weight:800;color:var(--mut)}.top .url b{color:var(--gold)}
+.top .cnt{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 14px;font-weight:800}
+.stage{flex:1;overflow:auto;padding:clamp(16px,2.4vw,36px) clamp(16px,3vw,48px);display:flex;flex-direction:column}
+.bar{flex:none;display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--bg2);border-top:2px solid rgba(242,193,78,.45)}
+.bar .st{margin-right:auto;color:var(--mut);font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="top"><span class="t"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z"/></svg><span id="ttl">Christmas Quiz Night</span></span>
+<span class="url" id="topUrl"></span><span class="cnt" id="cnt">0 players</span><button class="ghost" id="setupBtn">Setup</button></header>
+
+<style>
+.lobby{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,44px);align-items:start;flex:1}
+.qrc{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,2.4vw,32px);text-align:center}
+.qrc h1{font-size:clamp(34px,4vw,56px)}
+.qrc img{width:min(100%,min(52vh,420px));aspect-ratio:1;display:block;margin:16px auto;border-radius:12px;background:#fff}
+.qrc .u{font:700 clamp(18px,2vw,26px) Fredoka;color:var(--red);word-break:break-all}
+.pl h2{font-size:clamp(28px,3vw,40px);margin-bottom:6px}.pl p{color:var(--mut);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:999px;padding:6px 6px 6px 16px;font-weight:800;font-size:19px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.chip.off{opacity:.45}.chip.bot{background:#d9e8df}
+.chip button{min-height:32px;width:32px;padding:0;border-radius:50%;background:#eee5d3;color:var(--ink)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.empty{color:var(--mut);font-size:20px}
+.intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.kick{background:var(--gold);color:#3a2a00;border-radius:999px;padding:6px 22px;font-weight:800;font-size:20px}
+.intro h1{font-size:clamp(56px,9vw,120px)}.intro .sub{font-size:clamp(20px,2.4vw,30px);color:var(--mut);max-width:44ch}
+.warn{background:#fff4d6;color:#5a4300;border-radius:14px;padding:12px 18px;font-weight:800;max-width:60ch}
+</style>
+
+<style>
+.qhead{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.qhead .lbl{background:var(--gold);color:#3a2a00;border-radius:999px;padding:5px 16px;font-weight:800}
+.qhead .ans{margin-left:auto;text-align:right;font-weight:800;color:var(--mut)}.qhead .ans b{display:block;font:700 34px Fredoka;color:var(--lt)}
+.ring{position:relative;width:96px;height:96px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:700 36px Fredoka;font-variant-numeric:tabular-nums}
+.qcard{background:var(--card);color:var(--ink);border-radius:26px;padding:clamp(18px,2.6vw,36px);margin-bottom:18px}
+.qcard h2{font-size:clamp(30px,3.8vw,54px)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{position:relative;display:flex;align-items:center;gap:16px;color:#fff;border-radius:20px;padding:16px 20px;font-size:clamp(20px,2.4vw,32px);font-weight:800;min-height:84px;overflow:hidden;transition:opacity .3s}
+.opt .k{flex:none;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font:700 28px Fredoka}
+.opt .n{margin-left:auto;font:700 30px Fredoka;position:relative}
+.opt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.18);transition:width .8s ease-out}
+.opt>*:not(.fill){position:relative}
+.opt.dim{opacity:.35}.opt.win{box-shadow:0 0 0 6px var(--gold)}
+.c0{background:#c8102e}.c1{background:#2f9e5b}.c2{background:#c99410}.c3{background:#3b7bbf}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.42fr);gap:22px;align-items:start}
+.side{background:rgba(255,255,255,.07);border-radius:20px;padding:18px}
+.side h3{font-size:24px;margin-bottom:10px}
+.mini{display:grid;gap:8px}.mini div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;font-weight:800}
+.mini i{font-style:normal;color:var(--gold);width:2ch}.mini b{margin-left:auto;font-family:Fredoka;color:var(--gold)}
+.fact{margin:16px 0 0;font-size:20px;color:var(--mut)}
+.ansb{background:var(--red);color:#fff;border-radius:20px;padding:18px;text-align:center;font:700 clamp(32px,4vw,56px) Fredoka;margin-top:16px}
+.ansb small{display:block;font:800 18px Nunito;opacity:.9;margin-top:4px}
+.pzbox{display:grid;place-items:center;min-height:clamp(220px,40vh,460px);background:#fff;border:2px solid #e5dccb;border-radius:22px;padding:24px;overflow:hidden}
+.pzbox.sm{min-height:200px}
+.pz{font:700 clamp(48px,9vw,128px)/1.1 Fredoka;color:var(--ink);text-align:center;letter-spacing:.04em}
+.pzbox.sm .pz{font-size:clamp(36px,5vw,72px)}
+.pz .stk{display:inline-flex;flex-direction:column;align-items:center;gap:.12em}.pz .sm{font-size:.55em}
+.pz .box{display:inline-block;border:.08em solid var(--ink);padding:.2em .4em;border-radius:.06em}
+.pz sup{font-size:.5em;line-height:0}
+.pz .wht{display:inline-block;background:#fff;color:#fff;-webkit-text-stroke:2px #d3cbba;padding:.2em .5em;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.14)}
+.pz .fall{display:inline-flex;gap:.3em;align-items:flex-start;padding-bottom:1.2em}
+.pz .fall i{font-style:normal;color:#4a90b8}.fall i:nth-child(2){transform:translateY(.4em)}.fall i:nth-child(3){transform:translateY(.8em)}.fall i:nth-child(4){transform:translateY(1.2em)}
+.pz .tiny{font-size:max(16px,.2em);letter-spacing:.02em;vertical-align:middle}
+.pz .tree{display:inline-flex;flex-direction:column;align-items:center;color:#1f7a4d;line-height:1.05;letter-spacing:.12em}
+.pz .tree i{display:block;width:.4em;height:.5em;background:#7a4a24;margin-top:.05em}
+.pz .dash{position:relative;display:inline-block}.pz .dash::after{content:"";position:absolute;left:-.5em;right:-.5em;top:50%;border-top:.07em dashed var(--red)}
+.wrong{margin-top:12px;color:var(--mut);font-size:17px}
+</style>
+
+<style>
+.mem{display:grid;gap:18px;flex:1;align-content:start}
+.mem.withq{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:clamp(8px,1.2vw,16px);max-width:min(calc(var(--c) * 240px),calc((100vh - 290px) * var(--a)));width:100%;margin:0 auto}
+.pc{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:3px solid #e9dcb8;display:grid;place-items:center;background:linear-gradient(90deg,transparent 45%,rgba(200,16,46,.9) 45% 55%,transparent 55%),linear-gradient(0deg,transparent 45%,rgba(200,16,46,.9) 45% 55%,transparent 55%),linear-gradient(145deg,#237552,#0f4a34)}
+.pc .big{position:relative;font:700 clamp(40px,6vw,88px) Fredoka;color:var(--gold);text-shadow:0 3px 0 #0a2e22,0 0 14px rgba(0,0,0,.45)}
+.pc .ph{position:absolute;inset:0;background:#fff;opacity:0;transform:scale(.6);transition:opacity .25s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.pc.up .ph{opacity:1;transform:scale(1)}.pc.up{border-color:var(--gold);box-shadow:0 0 0 5px var(--gold)}
+.pc .ph img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.pc .num{position:absolute;top:8px;left:8px;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font:700 24px Fredoka;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pc .nm{position:absolute;left:0;right:0;bottom:0;background:rgba(13,58,43,.9);color:#fff;font-weight:800;text-align:center;padding:6px;font-size:clamp(14px,1.6vw,20px)}
+.pc.hl{border-color:var(--gold);box-shadow:0 0 0 6px var(--gold)}
+.memh{text-align:center}.memh h2{font-size:clamp(30px,4vw,52px)}.memh p{color:var(--mut);margin:6px 0 0;font-weight:800}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:10px}.dots i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.2)}.dots i.d{background:var(--gold)}
+</style>
+
+<style>
+.lbw{flex:1;display:flex;flex-direction:column;align-items:center}
+.lbw h1{font-size:clamp(34px,min(5vw,7vh),72px);margin-bottom:4px;text-align:center}.lbw .sub{color:var(--mut);font-weight:800;margin-bottom:clamp(8px,2vh,20px)}
+.lb{width:min(100%,900px);display:grid;gap:clamp(5px,1vh,10px)}
+.lr{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--card);color:var(--ink);border-radius:14px;padding:0 16px;min-height:clamp(34px,5.2vh,54px);font-size:clamp(17px,min(2vw,3vh),26px);font-weight:800;position:relative;overflow:hidden;opacity:0;transform:translateY(30px);animation:rise .5s forwards}
+.lr .bar2{position:absolute;left:0;top:0;bottom:0;background:rgba(242,193,78,.28)}
+.lr>*:not(.bar2){position:relative}
+.lr .rk{width:clamp(28px,4vh,42px);height:clamp(28px,4vh,42px);border-radius:50%;display:grid;place-items:center;background:#e5dccb;font:700 22px Fredoka}
+.lr.r1 .rk{background:var(--gold)}.lr.r2 .rk{background:#d3d7d5}.lr.r3 .rk{background:#e0a36a}
+.lr .sc{font-family:Fredoka;color:var(--red);font-variant-numeric:tabular-nums}
+@keyframes rise{to{opacity:1;transform:none}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,28px);margin:0 0 clamp(10px,2vh,24px);width:100%}
+.pod{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(30%,260px);opacity:0;animation:rise .7s forwards}
+.pod .nm{font:700 clamp(22px,2.6vw,36px) Fredoka;text-align:center}.pod .pts{color:var(--gold);font-weight:800}
+.pod .blk{width:100%;border-radius:18px 18px 0 0;display:grid;place-items:start center;padding-top:6px;font:700 clamp(28px,min(5vw,5.5vh),64px) Fredoka;color:#3a2a00}
+.pod.p1 .blk{height:clamp(90px,17vh,240px);background:var(--gold)}.pod.p2 .blk{height:clamp(66px,12vh,170px);background:#d3d7d5}.pod.p3 .blk{height:clamp(46px,8vh,120px);background:#e0a36a}
+.pod.p1{animation-delay:1.4s}.pod.p2{animation-delay:.8s}.pod.p3{animation-delay:.2s}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,20,15,.7);display:grid;place-items:center;z-index:20;padding:20px}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;width:min(980px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:22px 26px}
+.panel h2{font-size:30px}.panel h3{font-size:22px;margin:22px 0 8px}
+.panel .x{float:right}
+.note{font-size:15px;color:#5d6b63;margin:0 0 12px}
+.mbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.mbar label{display:flex;gap:8px;align-items:center;font-weight:700}
+.mbar input[type=checkbox]{min-height:auto;width:20px;height:20px}
+.drop{display:block;border:2px dashed #c9c1b1;border-radius:14px;padding:16px;text-align:center;margin-bottom:12px;color:#4a5850}
+.drop.over{border-color:var(--red);background:#fff2f3}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pp{position:relative;background:#fff;border:1px solid #e5dccb;border-radius:12px;padding:6px}
+.pp img{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 25%;border-radius:8px;display:block}
+.pp input{width:100%;margin-top:6px;min-height:38px}
+.pp .del{position:absolute;top:10px;right:10px;min-height:30px;width:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}
+.auth{flex:1;display:grid;place-items:center}
+.auth form{background:var(--card);color:var(--ink);border-radius:24px;padding:28px;width:min(440px,100%);display:grid;gap:12px}
+</style>
+
+<main class="stage" id="stage"></main>
+<footer class="bar" id="bar"><span class="st" id="st"></span><span id="btns"></span></footer>
+<div class="ov" id="ov" hidden><div class="panel" role="dialog" aria-label="Setup">
+  <button class="ghost dk x" id="ovClose">Close</button><h2>Setup</h2>
+  <h3>Memory round photos (<span id="pc">0</span>)</h3>
+  <p class="note">These stay in this browser only. Each file name becomes the person's name; fix any name below. Boards of up to 6 are made automatically.</p>
+  <label class="drop" id="drop">Drop employee photos here, or <input type="file" id="file" accept="image/*" multiple aria-label="Add photos"></label>
+  <div class="mbar">
+    <label>Photos per board <select id="oPer"><option>4</option><option>5</option><option selected>6</option></select></label>
+    <label>Show photos <select id="oGroup"><option value="1">one at a time</option><option value="2">two at a time</option><option value="all">all at once</option></select></label>
+    <label>Seconds per photo <select id="oSec"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+    <label><input type="checkbox" id="oNames" checked> Show names with photos</label>
+    <button class="ghost dk" id="clearPh">Remove all photos</button>
+  </div>
+  <p class="note" id="saveNote" hidden>These photos are too large to keep after a refresh. They'll work until you close this tab.</p>
+  <div class="plist" id="plist"></div>
+  <h3>Rehearse</h3>
+  <p class="note">Add pretend players who answer on their own, so you can run through the whole game alone. Remove them before the party.</p>
+  <div class="mbar"><button class="gbtn" id="bots5">Add 5 test players</button><button class="ghost dk" id="botsX">Remove test players</button></div>
+  <h3>Game</h3>
+  <div class="mbar"><button class="ghost dk" id="toLobby">Back to the lobby</button><button class="ghost dk" id="resetSc">Reset all scores to 0</button><button class="ghost dk" id="clearPl">Remove every player</button></div>
+</div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const stage=$('#stage'),L='ABCD',JOIN=location.origin+'/';
+let C=null,S=null,offset=0,view='',tick=null,run=0;
+let people=load('lq-people',[]),opts=Object.assign({per:6,group:'1',sec:3,names:true},load('lq-opts',{})),boards=load('lq-boards',[]);
+const socket=io({transports:['websocket','polling']});
+$('#topUrl').innerHTML=`Join at <b>${esc(location.host)}</b>`;
+
+/* ---------- auth ---------- */
+let key=new URLSearchParams(location.search).get('key')||sessionStorage.getItem('lq-key')||'';
+function authForm(msg){stage.innerHTML=`<div class="auth"><form id="af"><h2>Host sign-in</h2><p class="note" style="margin:0">Enter the host key to run the game.</p><input id="ak" type="password" placeholder="Host key" value=""><button class="btn">Open host screen</button><p style="color:var(--red);font-weight:800;margin:0">${esc(msg||'')}</p></form></div>`;$('#bar').hidden=true;
+  $('#af').onsubmit=e=>{e.preventDefault();key=$('#ak').value.trim();auth()}}
+function auth(){socket.emit('host:auth',key,r=>{if(r&&r.ok){C=r.config;sessionStorage.setItem('lq-key',key);history.replaceState(null,'','/host');$('#ttl').textContent=C.title;$('#bar').hidden=false}else authForm(key?'That key did not work.':'')})}
+socket.on('connect',()=>{if(key)auth();else authForm()});
+socket.on('host:state',s=>{offset=s.serverNow-Date.now();S=s;render()});
+
+/* ---------- helpers ---------- */
+const emit=(ev,d)=>socket.emit(ev,d||{});
+const R=()=>C&&S?C.rounds[S.pos.round]:null;
+const left=()=>S&&S.endsAt?Math.max(0,(S.endsAt-(Date.now()+offset))/1000):0;
+function bar(status,buttons){$('#st').textContent=status;$('#btns').innerHTML=buttons.map((b,i)=>`<button class="${b.cls||'btn'}" data-b="${i}" ${b.dis?'disabled':''}>${esc(b.t)}</button>`).join(' ');
+  $('#btns').querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>buttons[+el.dataset.b].fn());bar.primary=buttons.find(b=>!b.cls||b.cls==='btn');}
+function ringHTML(){return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#f2c14e" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span id="rn"></span></div>`}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{const rg=$('#rg'),rn=$('#rn');if(!rg){clearInterval(tick);return}const l=left(),tot=(S.q&&S.q.time)||1;rg.setAttribute('stroke-dashoffset',276.5*(1-l/tot));rg.setAttribute('stroke',l<=5?'#ff6d80':'#f2c14e');rn.textContent=Math.ceil(l)},100)}
+const scoredCount=r=>r.questions.filter(q=>!q.example).length;
+
+/* ---------- flow ---------- */
+function nextAfterReveal(){const r=R(),p=S.pos;
+  if(r.type==='memory'){if(p.board+1<p.total)return{t:'Next board →',fn:()=>memShow(p.board+1)};return{t:'Show round results →',fn:()=>emit('host:leaderboard',{final:false})}}
+  if(p.qi+1<r.questions.length)return{t:'Next question →',fn:()=>emit('host:question',{round:p.round,qi:p.qi+1})};
+  return{t:'Show round results →',fn:()=>emit('host:leaderboard',{final:false})}}
+function startRound(i){emit('host:intro',{round:i})}
+function beginRoundContent(){const r=R(),i=S.pos.round;
+  if(r.type==='memory'){boards=buildBoards();save('lq-boards',boards);if(!boards.length)return;memShow(0)}else emit('host:question',{round:i,qi:0})}
+function memShow(b){emit('host:memoryShow',{round:S.pos.round,board:b,total:boards.length})}
+
+/* ---------- render ---------- */
+function render(){if(!C||!S)return;
+  const online=S.players.filter(p=>p.online&&!p.bot).length,bots=S.players.filter(p=>p.bot).length;
+  $('#cnt').textContent=`${online} player${online===1?'':'s'}${bots?` + ${bots} test`:''}`;
+  const k=S.phase+'|'+S.pos.round+'|'+S.pos.qi+'|'+S.pos.board+'|'+(S.q&&S.q.id);
+  const fn={lobby:rLobby,intro:rIntro,memory:rMemory,question:rQuestion,reveal:rReveal,leaderboard:rBoard,final:rBoard}[S.phase];
+  if(fn)fn(k!==view);view=k}
+
+function rLobby(full){
+  if(full)stage.innerHTML=`<div class="lobby"><div class="qrc"><h1>Scan to join!</h1><img alt="QR code to join the game" src="/qr.svg?u=${encodeURIComponent(JOIN)}"><div class="u">${esc(JOIN.replace(/^https?:\/\//,'').replace(/\/$/,''))}</div><p style="margin:8px 0 0;color:#5d6b63;font-weight:800">Open your phone camera and point it at the code</p></div><div class="pl"><h2 id="plh"></h2><p>Names appear here as people join. Click × to remove someone.</p><div class="chips" id="chips"></div></div></div>`;
+  const ps=S.players;$('#plh').textContent=`Players (${ps.length})`;
+  $('#chips').innerHTML=ps.length?ps.map(p=>`<span class="chip ${p.online||p.bot?'':'off'} ${p.bot?'bot':''}">${esc(p.name)}<button data-k="${esc(p.pid)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join(''):'<span class="empty">Waiting for the first player…</span>';
+  $('#chips').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>emit('host:kick',b.dataset.k));
+  bar(`${ps.length} joined · ${C.rounds.length} rounds`,[{t:'Start the game →',fn:()=>startRound(0),dis:!ps.length}]);
+}
+function rIntro(full){const r=R(),i=S.pos.round;
+  const rules={mc:'Pick the right answer on your phone. Faster correct answers score more.',memory:'Photos pop into numbered boxes on this screen. Remember who is where, then answer on your phone.',type:'Work out the word or phrase in each picture and type it on your phone. Spelling counts!'}[r.type];
+  const n=r.type==='memory'?boards.length||Math.ceil(people.length/opts.per):scoredCount(r);
+  const noPh=r.type==='memory'&&people.length<4;
+  if(full)stage.innerHTML=`<div class="intro"><span class="kick">Round ${i+1} of ${C.rounds.length}</span><h1>${esc(r.name)}</h1><div class="sub">${esc(r.title)} · up to ${r.points.toLocaleString()} points each</div><div class="sub" style="font-size:clamp(18px,1.8vw,24px)">${esc(rules)}</div>${noPh?'<div class="warn">This round needs at least 4 employee photos. Add them in Setup, or skip the round.</div>':''}</div>`;
+  const nextRound=i+1<C.rounds.length;
+  const btns=[{t:'Start round →',fn:beginRoundContent,dis:noPh}];
+  if(noPh)btns.unshift({t:nextRound?'Skip this round':'Skip to final results',cls:'ghost',fn:()=>nextRound?startRound(i+1):emit('host:leaderboard',{final:true})});
+  bar(`Round ${i+1}: ${r.name}`,btns);
+}
+function grid(b,show){const n=b.ids.length,c={4:2,5:3,6:3}[n]||3;
+  return `<div class="pgrid" style="--c:${c};--a:${c/Math.ceil(n/c)}">${b.ids.map((id,j)=>{const p=people.find(x=>x.id===id)||{name:'?',src:''};const up=show&&show.includes(j);
+    return `<div class="pc ${up?'up':''}" data-box="${j}"><span class="big">${j+1}</span><div class="ph"><img src="${esc(p.src)}" alt=""><span class="nm" ${opts.names||show==='rev'?'':'hidden'}>${esc(p.name)}</span></div><span class="num">${j+1}</span></div>`}).join('')}</div>`}
+function rMemory(full){const b=boards[S.pos.board];
+  if(!b){stage.innerHTML='<div class="intro"><h1>Photos missing</h1><div class="sub">This browser has no boards for this round. Add photos in Setup, then restart the round.</div></div>';bar('',[{t:'Restart round',fn:()=>startRound(S.pos.round)}]);return}
+  if(!full)return;run++;
+  stage.innerHTML=`<div class="mem"><div class="memh"><h2>Board ${S.pos.board+1} of ${S.pos.total}: remember who is where!</h2><div class="dots" id="dots">${b.ids.map(()=>'<i></i>').join('')}</div></div>${grid(b)}</div>`;
+  bar(`Memory round · board ${S.pos.board+1} of ${S.pos.total}`,[{t:'Show the photos ▶',fn:()=>playBoard(b)}]);
+}
+async function playBoard(b){const my=++run;bar('Showing photos…',[{t:'Skip to the question',cls:'ghost',fn:()=>{run++;askBoard(b)}}]);
+  const n=b.ids.length,g=opts.group==='all'?n:+opts.group,dots=[...document.querySelectorAll('#dots i')];let shown=0;
+  await sleep(600);
+  for(let k=0;k<b.order.length;k+=g){if(my!==run)return;const js=b.order.slice(k,k+g),els=js.map(j=>stage.querySelector(`.pc[data-box="${j}"]`));
+    els.forEach(e=>e&&e.classList.add('up'));shown+=js.length;dots.slice(0,shown).forEach(d=>d.classList.add('d'));
+    await sleep(opts.group==='all'?Math.max(8,opts.sec*n)*1000:opts.sec*1000);if(my!==run)return;els.forEach(e=>e&&e.classList.remove('up'));await sleep(550)}
+  if(my!==run)return;await sleep(300);askBoard(b)}
+function askBoard(b){const names=b.ch.map(j=>(people.find(x=>x.id===b.ids[j])||{}).name||'?');
+  emit('host:memoryQuestion',{round:S.pos.round,board:S.pos.board,total:S.pos.total,box:b.ask+1,options:names,answer:b.ch.indexOf(b.ask)})}
+function optsHTML(q,rv){const tot=rv?Math.max(1,rv.answeredCount):1;
+  return `<div class="opts">${q.options.map((o,i)=>{const n=rv?rv.counts[i]:0;return `<div class="opt c${i} ${rv?(i===rv.correctIndex?'win':'dim'):''}">${rv?`<span class="fill" style="width:${n/tot*100}%"></span>`:''}<span class="k">${L[i]}</span><span>${esc(o)}</span>${rv?`<span class="n">${n}</span>`:''}</div>`}).join('')}</div>`}
+function rQuestion(full){const q=S.q,r=R();
+  if(full){let body;
+    if(q.box){const b=boards[S.pos.board];body=`<div class="mem withq">${b?grid(b):''}<div><div class="qcard"><h2>${esc(q.text)}</h2></div>${optsHTML(q)}</div></div>`;}
+    else if(q.kind==='type')body=`<div class="pzbox"><div class="pz">${q.puzzle}</div></div><p style="text-align:center;font-weight:800;color:var(--mut);margin:14px 0 0">${q.example?'Practice: type it on your phone (no points)':'Type the word or phrase on your phone. Spelling counts!'}</p>`;
+    else body=`<div class="qcard"><h2>${esc(q.text)}</h2></div>${optsHTML(q)}`;
+    stage.innerHTML=`<div class="qhead">${ringHTML()}<span class="lbl">${esc(r.name)} · ${esc(q.label)}</span><div class="ans"><b id="ansn">0</b>answers</div></div>${body}`;startTick();
+    if(q.box){const el=stage.querySelector(`.pc[data-box="${q.box-1}"]`);el&&el.classList.add('hl')}}
+  $('#ansn').textContent=`${S.answered} / ${S.active}`;
+  bar(`${S.answered} of ${S.active} answered`,[{t:'End question now',fn:()=>emit('host:end')}]);
+}
+function miniTop(){const top=[...S.players].sort((a,b)=>b.score-a.score).slice(0,5);return `<div class="side"><h3>Top 5</h3><div class="mini">${top.map((p,i)=>`<div><i>${p.rank||i+1}</i>${esc(p.name)}<b>${p.score.toLocaleString()}</b></div>`).join('')||'<p>No scores yet</p>'}</div></div>`}
+function rReveal(full){if(!full)return;const q=S.q,rv=S.reveal,r=R();let body;
+  const stat=`${rv.correctCount} of ${rv.answeredCount} got it right`;
+  if(q.box){const b=boards[S.pos.board];body=`<div class="mem withq">${b?grid(b,'rev'):''}<div><div class="qcard"><h2>${esc(q.text)}</h2></div>${optsHTML(q,rv)}<p class="fact">${esc(stat)}</p></div></div>`;}
+  else if(q.kind==='type')body=`<div class="split"><div><div class="pzbox sm"><div class="pz">${q.puzzle}</div></div><div class="ansb">${esc(rv.answerText)}${rv.alt.length?`<small>Also accepted: ${rv.alt.map(esc).join(' · ')}</small>`:''}</div><p class="fact">${esc(stat)}${rv.fastest.length?` · Fastest: ${rv.fastest.map(f=>`${esc(f.name)} (${f.t}s)`).join(', ')}`:''}</p>${rv.wrong.length?`<p class="wrong">Some wrong guesses: ${rv.wrong.map(w=>`“${esc(w)}”`).join(', ')}</p>`:''}</div>${miniTop()}</div>`;
+  else body=`<div class="split"><div><div class="qcard"><h2>${esc(q.text)}</h2></div>${optsHTML(q,rv)}<p class="fact">${esc(stat)}${rv.fact?' · '+esc(rv.fact):''}</p></div>${miniTop()}</div>`;
+  stage.innerHTML=`<div class="qhead"><span class="lbl">${esc(r.name)} · ${esc(q.label)}</span></div>${body}`;
+  if(q.box){const el=stage.querySelector(`.pc[data-box="${q.box-1}"]`);if(el){el.classList.add('up','hl');const nm=el.querySelector('.nm');nm&&(nm.hidden=false)}}
+  bar(stat,[nextAfterReveal()]);
+}
+function rBoard(full){if(!full)return;const fin=S.phase==='final',lb=(S.lb||[]),r=R(),i=S.pos.round,max=Math.max(1,...lb.map(p=>p.score));
+  const rows=(fin?lb.slice(3,8):lb.slice(0,10)).map((p,k)=>`<div class="lr r${p.rank}" style="animation-delay:${fin?1.8+k*.08:(9-k)*.12}s"><span class="bar2" style="width:${p.score/max*100}%"></span><span class="rk">${p.rank}</span><span>${esc(p.name)}</span><span class="sc">${p.score.toLocaleString()}</span></div>`).join('');
+  const pod=fin?`<div class="podium">${[1,0,2].map(k=>lb[k]?`<div class="pod p${k+1}"><span class="nm">${esc(lb[k].name)}</span><span class="pts">${lb[k].score.toLocaleString()} pts</span><div class="blk">${k+1}</div></div>`:'').join('')}</div>`:'';
+  stage.innerHTML=`<div class="lbw"><h1>${fin?'Final results':`Round ${i+1} results`}</h1><div class="sub">${fin?`${lb.length} players · Merry Christmas!`:`${esc(r.name)} done · top 10 of ${lb.length}`}</div>${pod}<div class="lb">${rows}</div></div>`;
+  if(fin)bar('Game over',[{t:'Back to lobby',cls:'ghost',fn:()=>emit('host:lobby')},{t:'New game (reset scores)',cls:'ghost',fn:()=>emit('host:resetScores')}]);
+  else bar(`After round ${i+1}`,[i+1<C.rounds.length?{t:`Start round ${i+2} →`,fn:()=>startRound(i+1)}:{t:'Show final results →',fn:()=>emit('host:leaderboard',{final:true})}]);
+}
+
+/* ---------- memory boards ---------- */
+function buildBoards(){if(people.length<4)return[];const per=+opts.per,nb=Math.ceil(people.length/per),base=Math.floor(people.length/nb),extra=people.length%nb,ps=shuf(people),out=[];let i=0;
+  for(let k=0;k<nb;k++){const size=base+(k<extra?1:0),ids=ps.slice(i,i+size).map(p=>p.id);i+=size;const order=shuf(ids.map((_,j)=>j));
+    const ask=size>2?order[1+Math.floor(Math.random()*(size-2))]:order[0];const others=shuf(ids.map((_,j)=>j).filter(j=>j!==ask)).slice(0,3);
+    out.push({ids,order,ask,ch:shuf([ask,...others])})}return out}
+
+/* ---------- setup panel ---------- */
+const keepP=()=>{$('#saveNote').hidden=save('lq-people',people)};
+function rPeople(){$('#pc').textContent=people.length;$('#plist').innerHTML=people.map(p=>`<div class="pp"><img src="${esc(p.src)}" alt=""><input value="${esc(p.name)}" data-nm="${p.id}" maxlength="30" aria-label="Name"><button class="del" data-del="${p.id}" aria-label="Remove">×</button></div>`).join('')||'<p class="note">No photos yet.</p>'}
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+async function addFiles(fs){for(const f of [...fs].filter(f=>f.type.startsWith('image/'))){try{people.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,30)||'Unnamed',src:await shrink(f)})}catch(e){}}keepP();rPeople()}
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles(e.dataTransfer.files)};
+$('#plist').addEventListener('input',e=>{const p=people.find(x=>x.id===e.target.dataset.nm);if(p){p.name=e.target.value;keepP()}});
+$('#plist').addEventListener('click',e=>{const id=e.target.closest('[data-del]')?.dataset.del;if(id){people=people.filter(p=>p.id!==id);keepP();rPeople()}});
+$('#oPer').value=opts.per;$('#oGroup').value=opts.group;$('#oSec').value=opts.sec;$('#oNames').checked=opts.names;
+['oPer','oGroup','oSec'].forEach(id=>$('#'+id).onchange=e=>{opts[{oPer:'per',oGroup:'group',oSec:'sec'}[id]]=id==='oGroup'?e.target.value:+e.target.value;save('lq-opts',opts)});
+$('#oNames').onchange=e=>{opts.names=e.target.checked;save('lq-opts',opts)};
+const twice=(btn,label,fn)=>{let armed=0;btn.onclick=()=>{if(!armed){armed=1;btn.textContent='Click again to confirm';setTimeout(()=>{armed=0;btn.textContent=label},3000);return}armed=0;btn.textContent=label;fn()}};
+twice($('#clearPh'),'Remove all photos',()=>{people=[];keepP();rPeople()});
+twice($('#resetSc'),'Reset all scores to 0',()=>emit('host:resetScores'));
+twice($('#clearPl'),'Remove every player',()=>emit('host:clearPlayers'));
+$('#toLobby').onclick=()=>{emit('host:lobby');$('#ov').hidden=true};
+$('#bots5').onclick=()=>socket.emit('host:bots',5);$('#botsX').onclick=()=>emit('host:removeBots');
+$('#setupBtn').onclick=()=>{rPeople();$('#ov').hidden=false};$('#ovClose').onclick=()=>{$('#ov').hidden=true};
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||!$('#ov').hidden)return;if((e.key===' '||e.key==='ArrowRight')&&!e.target.closest('button')){e.preventDefault();const b=$('#btns .btn:not([disabled])');b&&b.click()}});
+}
+</script>
+</body></html>

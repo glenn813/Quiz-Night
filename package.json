@@ -1,0 +1,12 @@
+{
+  "name": "christmas-quiz-live",
+  "version": "1.0.0",
+  "description": "Live party quiz: questions on the host screen, players join by QR code on their phones.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "socket.io": "4.8.1"
+  }
+}
